@@ -69,6 +69,8 @@ def execute_tool(name: str, tool_input: dict) -> str:
 
 
 def chat():
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise SystemExit("ANTHROPIC_API_KEY is not set. Add it to .env (copy .env.example at the repo root) or export it.")
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     messages = []
     total_input = 0
