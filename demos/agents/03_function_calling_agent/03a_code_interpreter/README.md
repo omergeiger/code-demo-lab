@@ -8,7 +8,7 @@ The loop, message format, and schema contract are unchanged from demo 03 — onl
 
 **New concept:** execution feedback. Claude can verify and fix its own code by observing actual output.
 
-**Reuses from parent:** `run_agent`, `DEFAULT_MODEL`
+**Reuses from parent:** `run_agent`, `DEFAULT_MODEL`. `agent.py` imports them from `../agent.py`, so keep this folder inside its parent: copied out on its own, it won't run.
 
 ## Setup
 
@@ -18,7 +18,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Copy `.env` from the parent demo or set `ANTHROPIC_API_KEY` directly.
+Put `ANTHROPIC_API_KEY` in the repo-root `.env` (copy `.env.example`) or export it.
 
 ## Run
 
