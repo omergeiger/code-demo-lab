@@ -16,6 +16,9 @@ import os
 import sys
 import time
 
+from dotenv import load_dotenv, find_dotenv
+load_dotenv(find_dotenv())
+
 import torch
 
 # Model registry: each entry knows its repo, pipeline class, and the sampling
@@ -65,13 +68,13 @@ def confirm_download(repo, size, assume_yes=False, revision=None):
 
 
 def pick_device():
-    """DEVICE env var > Apple Silicon (MPS) > CUDA > CPU."""
+    """DEVICE env var (e.g. from the root .env) > CUDA > Apple Silicon (MPS) > CPU."""
     if os.environ.get("DEVICE"):
         return os.environ["DEVICE"]
-    if torch.backends.mps.is_available():
-        return "mps"
     if torch.cuda.is_available():
         return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
     return "cpu"
 
 

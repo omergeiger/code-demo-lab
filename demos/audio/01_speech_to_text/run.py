@@ -1,5 +1,9 @@
 import argparse
 import os
+
+from dotenv import load_dotenv, find_dotenv
+load_dotenv(find_dotenv())
+
 import numpy as np
 import soundfile as sf
 import torch

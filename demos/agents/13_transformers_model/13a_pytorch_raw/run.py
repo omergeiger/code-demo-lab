@@ -24,6 +24,9 @@ import json
 import os
 import time
 
+from dotenv import load_dotenv, find_dotenv
+load_dotenv(find_dotenv())
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F

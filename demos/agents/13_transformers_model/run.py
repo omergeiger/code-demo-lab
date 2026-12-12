@@ -18,6 +18,9 @@ import argparse
 import os
 import time
 
+from dotenv import load_dotenv, find_dotenv
+load_dotenv(find_dotenv())
+
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
