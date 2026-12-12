@@ -59,7 +59,7 @@ def main():
 
     labels = [l.strip() for l in args.labels.split(",")]
 
-    device = os.environ.get("DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu")
+    device = os.environ.get("DEVICE") or ("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
     print(f"Using device: {device}")
     print(f"Loading {MODEL_ID} ...")
 

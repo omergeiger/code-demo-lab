@@ -134,7 +134,7 @@ def main():
     random.seed(SEED)
     torch.manual_seed(SEED)
 
-    device = os.environ.get("DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu")
+    device = os.environ.get("DEVICE") or ("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
     print(f"Device: {device}")
 
     print(f"Loading {MODEL_ID} ...")

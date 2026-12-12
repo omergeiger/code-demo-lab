@@ -1,4 +1,5 @@
 import argparse
+import os
 import numpy as np
 import soundfile as sf
 import torch
@@ -37,14 +38,16 @@ def load_sample_audio():
 
 def transcribe(waveform: np.ndarray) -> str:
     processor = Wav2Vec2Processor.from_pretrained(MODEL_ID)
-    model = Wav2Vec2ForCTC.from_pretrained(MODEL_ID)
+    device = os.environ.get("DEVICE") or (
+        "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
+    model = Wav2Vec2ForCTC.from_pretrained(MODEL_ID).to(device)
     model.eval()
 
     inputs = processor(waveform, sampling_rate=16_000, return_tensors="pt", padding=True)
     with torch.no_grad():
-        logits = model(input_values=inputs.input_values).logits
+        logits = model(input_values=inputs.input_values.to(device)).logits
 
-    predicted_ids = torch.argmax(logits, dim=-1)
+    predicted_ids = torch.argmax(logits, dim=-1).cpu()
     return processor.batch_decode(predicted_ids)[0]
 
 

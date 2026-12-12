@@ -55,7 +55,7 @@ def main():
     image_path = Path(args[0]) if args else get_sample_image()
     questions = args[1:] if len(args) > 1 else DEFAULT_QUESTIONS
 
-    device = os.environ.get("DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu")
+    device = os.environ.get("DEVICE") or ("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
     print(f"Device: {device}")
     confirm_download(MODEL_ID, "~3.7 GB", assume_yes=assume_yes, revision=REVISION)
     print(f"Loading moondream2 (~3.7 GB, downloads once)...")

@@ -15,6 +15,7 @@ Swap any HuggingFace instruct model with --model without touching the code.
 """
 
 import argparse
+import os
 import time
 
 import torch
@@ -30,7 +31,7 @@ def load_model(model_id: str, verbose: bool):
     tokenizer = AutoTokenizer.from_pretrained(model_id)
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
-        device_map="auto",
+        device_map=os.environ.get("DEVICE") or "auto",
         torch_dtype="auto",
     )
     model.eval()

@@ -2,7 +2,7 @@
 
 Concise, self-contained demos of modern AI/ML models and techniques, written to learn a model by running it.
 
-Each demo lives in its own folder with its own virtual environment and `requirements.txt`, runs end to end with no setup (no cloud, no API keys, no external hardware), and comes with a README that explains the model or technique at a practitioner level: the problem, the architecture, the trade-offs. First runs download model weights and sample data, typically under 1 GB per demo. Developed and tested on Apple Silicon (M2); PyTorch demos fall back to CPU (`DEVICE=cpu|cuda|mps` overrides).
+Each demo lives in its own folder with its own virtual environment and `requirements.txt`, runs end to end with no setup (no cloud, no API keys, no external hardware), and comes with a README that explains the model or technique at a practitioner level: the problem, the architecture, the trade-offs. First runs download model weights and sample data, typically under 1 GB per demo. Developed and tested on Apple Silicon (M2); PyTorch demos pick CUDA, then MPS, then CPU (`DEVICE=cpu|cuda|mps` overrides; the ONNX Runtime serving demo benchmarks on CPU by design).
 
 **Exceptions**, marked in the index below:
 

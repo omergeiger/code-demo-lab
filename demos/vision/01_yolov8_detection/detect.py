@@ -1,4 +1,5 @@
 import argparse
+import os
 import urllib.request
 from pathlib import Path
 
@@ -25,9 +26,10 @@ def main():
 
     ensure_sample()
 
-    model = YOLO("yolov8n.pt")  # downloads ~6 MB on first run; Ultralytics picks the device
+    model = YOLO("yolov8n.pt")  # downloads ~6 MB on first run
 
-    results = model(args.image, verbose=False)
+    # device=None lets Ultralytics pick (CUDA > MPS > CPU); DEVICE overrides
+    results = model(args.image, verbose=False, device=os.environ.get("DEVICE") or None)
     result = results[0]
 
     result.save(filename=str(OUTPUT_PATH))

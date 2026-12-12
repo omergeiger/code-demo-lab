@@ -49,7 +49,7 @@ def main():
     image = np.array(Image.open(image_path).convert("RGB"))
     h, w = image.shape[:2]
 
-    device = os.environ.get("DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu")
+    device = os.environ.get("DEVICE") or ("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
     print(f"Device:  {device}")
     print(f"Image:   {image_path.name}  ({w}x{h})")
 
