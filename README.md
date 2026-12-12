@@ -82,7 +82,7 @@ Landscape overview: [demos/vision/vision_overview.md](demos/vision/vision_overvi
 | [05 Multi-agent pipeline](demos/agents/05_multi_agent_pipeline/) | Researcher → Writer → Critic → revision, in plain Python | Ollama |
 | [06 LangGraph agent](demos/agents/06_langgraph_agent/) | A self-correcting agent as a state graph | Ollama |
 | [07 Pydantic AI](demos/agents/07_pydantic_ai_agent/) | Typed, validated extraction into a Pydantic model | Key (Anthropic) |
-| [08 smolagents CodeAgent](demos/agents/08_smolagents_code_agent/) | An agent that writes pandas code to analyze a CSV | Ollama or HF, runs model code |
+| [08 smolagents CodeAgent](demos/agents/08_smolagents_code_agent/) | An agent that writes pandas code to analyze a CSV | Ollama (HF with `--backend hf`), runs model code |
 | [09 CrewAI crew](demos/agents/09_crewai_crew/) | Role-based crew with a sequential process | Ollama (Anthropic optional) |
 | [09a CrewAI hierarchical](demos/agents/09_crewai_crew/09a_hierarchical/) | A manager LLM assigns the tasks at runtime | Ollama (Anthropic optional) |
 | [13 Transformers inference](demos/agents/13_transformers_model/) | What LLM inference is at the library level: tokenize, generate, decode |  |

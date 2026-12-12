@@ -12,8 +12,8 @@ Paradigm contrast
 Function-calling (demo 03): LLM picks a pre-registered tool and passes typed
   args, e.g. get_top_products(n=3). You must anticipate every operation.
 
-smolagents CodeAgent: LLM writes arbitrary Python, executes it in a sandboxed
-  interpreter, reads stdout, and loops. No pre-registration needed — the
+smolagents CodeAgent: LLM writes arbitrary Python, executes it in a local
+  interpreter (import allowlist, not a sandbox), reads stdout, and loops. No pre-registration needed — the
   full expressiveness of Python is the tool.
 """
 
@@ -73,27 +73,28 @@ def generate_sales_csv(path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Model selection: HF Inference API -> Ollama fallback
+# Model selection: local Ollama (default) or HF Inference API (--backend hf)
 # ---------------------------------------------------------------------------
 
 OLLAMA_BASE_URL = "http://localhost:11434/v1"
 OLLAMA_MODEL = "qwen2.5:7b"
 
 
-def build_model(verbose: bool):
-    hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN")
-
-    if hf_token:
+def build_model(backend: str, verbose: bool):
+    if backend == "hf":
+        hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN")
+        if not hf_token:
+            raise SystemExit("--backend hf needs HF_TOKEN in .env or the environment.")
         from smolagents import InferenceClientModel
         model_id = "Qwen/Qwen2.5-Coder-32B-Instruct"
         if verbose:
             print(f"[model] HuggingFace Inference API — {model_id}")
         return InferenceClientModel(model_id, token=hf_token)
 
-    # Ollama fallback via OpenAI-compatible endpoint (no litellm needed)
+    # Local Ollama via its OpenAI-compatible endpoint (no litellm needed)
     from smolagents import OpenAIServerModel
     if verbose:
-        print(f"[model] HF_TOKEN not set — Ollama fallback: {OLLAMA_MODEL} at {OLLAMA_BASE_URL}")
+        print(f"[model] Ollama: {OLLAMA_MODEL} at {OLLAMA_BASE_URL}")
     print(f"NOTE: Using Ollama ({OLLAMA_MODEL}). Make sure Ollama is running locally.")
     return OpenAIServerModel(
         model_id=OLLAMA_MODEL,
@@ -116,6 +117,10 @@ def main():
         help="Bar chart output path (default: top_products.png)"
     )
     parser.add_argument(
+        "--backend", choices=["ollama", "hf"], default="ollama",
+        help="ollama = local model (default); hf = Hugging Face Inference API (needs HF_TOKEN, sends the data to HF)"
+    )
+    parser.add_argument(
         "--verbose", "-v", action="store_true",
         help="Show model selection, full task, and pipeline internals (verbosity_level=2)"
     )
@@ -132,7 +137,7 @@ def main():
     chart_path = (Path(__file__).parent / args.output_chart).resolve()
 
     # Build model and agent
-    model = build_model(verbose=args.verbose)
+    model = build_model(args.backend, verbose=args.verbose)
 
     from smolagents import CodeAgent
 
