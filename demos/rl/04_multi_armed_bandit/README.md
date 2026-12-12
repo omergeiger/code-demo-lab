@@ -1,7 +1,7 @@
 # 04 - Multi-Armed Bandit
 
 Compares **epsilon-greedy** and **UCB1** on a k-armed Bernoulli bandit.
-Output: cumulative regret curves saved to `regret_curves.png`.
+Output: cumulative regret curves saved to `output.png`. `regret_curves.png` is the committed reference plot from the default run.
 
 ## What it shows
 

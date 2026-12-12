@@ -278,7 +278,7 @@ def plot_regret_curves(
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
-    out = Path(__file__).parent / "regret_curves.png"
+    out = Path(__file__).parent / "output.png"  # regret_curves.png is the committed reference
     plt.savefig(out)
     print(f"Saved regret curves to {out}")
 
