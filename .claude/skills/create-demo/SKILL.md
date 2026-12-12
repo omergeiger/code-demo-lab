@@ -78,7 +78,11 @@ python3 -m venv .venv
 
 The demo must run successfully end-to-end before reporting it complete.
 
-Before showing it, read the output as a learner would: is any number misleading (e.g. a small count rounded to 0%), any table showing values that mean nothing, or any result contradicting the README? Fix the script or the README first. Then show the output to the user.
+Before showing it, read the output as a learner would: is any number misleading (e.g. a small count rounded to 0%), any table showing values that mean nothing, or any result contradicting the README? Fix the script or the README first.
+
+If the built demo differs in any way from what the user confirmed in step 1 (model, data, baseline, metric, output), say so explicitly when reporting: what changed and why. Never let the user discover a change in the output.
+
+Then show the output to the user.
 
 ## 7. Update `docs/demo_ideas.md`
 
@@ -89,4 +93,4 @@ Before showing it, read the output as a learner would: is any number misleading 
 ## 8. Update the README index
 
 - Add a row for the demo to its domain's table in `README.md` (Demo, What it shows, Needs). Leave Needs blank unless it needs Ollama, an API key, an HF token, a download over 1 GB, or runs model-written code.
-- For a new domain: add a `### <Domain>` section with the same table header, and add the domain to the `Domains:` line under Structure.
+- For a new domain: add a `### <Domain>` section with the same table header, and add the domain to the `Domains:` line under Structure. The README sections follow the order of the `Domains:` line: decide where the new domain goes in that line, and insert its section at the same position.
