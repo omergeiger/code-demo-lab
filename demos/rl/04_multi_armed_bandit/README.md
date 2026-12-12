@@ -24,8 +24,24 @@ O(log T) regret, which is asymptotically optimal for this problem class.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python bandit.py
+python bandit.py            # UCB1 with c = 0.5
+python bandit.py --c 1.414  # textbook UCB1
+python bandit.py -v         # arm setup, step-by-step traces, per-run regret
 ```
+
+Expected result (10 arms, 1,000 steps, mean of 50 runs): UCB1 ≈ 35 regret vs ε-greedy ≈ 74.
+
+### Why `c` matters
+
+UCB1's guarantee is asymptotic. Over a short horizon, the exploration constant decides who wins:
+
+| UCB1 `c` | 1,000 steps (UCB1 vs ε-greedy) | 10,000 steps |
+|---|---|---|
+| 0.5 (default) | 35 vs 74 | 70 vs 459 |
+| 1.414 (textbook) | 132 vs 74 | 360 vs 459 |
+| 2.0 | 182 vs 74 | 594 vs 459 |
+
+The bonus `c·sqrt(ln t / N)` is on the same scale as the rewards (0 to 1). A large `c` keeps re-trying arms that are clearly worse long after the evidence is in. ε-greedy's fixed 10% exploration is cheap early on, but its regret grows linearly, so it falls behind any well-tuned UCB1 as the run gets longer.
 
 ## Key concepts
 
