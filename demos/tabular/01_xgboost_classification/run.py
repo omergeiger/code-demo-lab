@@ -87,10 +87,16 @@ def show_missing_directions(xgb, nan_cols):
 
 
 def importance_table(xgb, lr, columns):
-    gain = xgb.get_booster().get_score(importance_type="gain")
+    # "total_gain" sums gain over every split on a feature; "gain" is the
+    # per-split average, which overstates features used in only a few splits.
+    gain = xgb.get_booster().get_score(importance_type="total_gain")
     gain = pd.Series({c: gain.get(c, 0.0) for c in columns})
+    # Label coefficients from what the imputer actually output: it drops
+    # columns that were all-NaN in training and appends indicator columns.
     imputer = lr.named_steps["simpleimputer"]
-    lr_cols = columns + [f"{columns[i]}__missing" for i in imputer.indicator_.features_]
+    lr_cols = [c.replace("missingindicator_", "") + "__missing"
+               if c.startswith("missingindicator_") else c
+               for c in imputer.get_feature_names_out()]
     coef = pd.Series(lr.named_steps["logisticregression"].coef_[0], index=lr_cols)
     table = pd.DataFrame({
         "xgb_gain_share": gain / gain.sum(),

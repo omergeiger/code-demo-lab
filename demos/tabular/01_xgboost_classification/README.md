@@ -63,7 +63,7 @@ Categoricals are one-hot encoded for both models. A missing `deck` or `embarked`
 These answer different questions, so the ranks are expected to disagree:
 
 - **Gain is unsigned and depends on the model.** Correlated features split the credit between them (for example `sex_female` and `sex_male` are perfectly anti-correlated), and features the trees used early collect most of the gain.
-- **Coefficients assume linearity.** `age` ranks low by gain but high by coefficient. The trees use age mostly through one threshold (children survived more), while the linear model has to express that as a single slope.
+- **Coefficients assume linearity and share credit with correlated features.** `fare` ranks first by gain but near the bottom by coefficient. It is continuous and skewed, so the trees split on it at many thresholds and collect gain at each one. In the linear model, most of what `fare` says is already carried by `pclass`, which leaves `fare` a small slope.
 
 For per-prediction, model-agnostic attributions, use SHAP (backlog item Tabular 02).
 
