@@ -64,6 +64,12 @@ Landscape overview: [demos/vision/vision_overview.md](demos/vision/vision_overvi
 |---|---|---|
 | [Common libraries](demos/nlp/common_libraries/) | Preprocessing (spaCy, NLTK) and classic text classification (scikit-learn) |  |
 
+### Tabular
+
+| Demo | What it shows | Needs |
+|---|---|---|
+| [01 XGBoost vs logistic regression](demos/tabular/01_xgboost_classification/) | Boosted trees on raw NaNs vs an imputed linear baseline (Titanic), CV and side-by-side importance |  |
+
 ### Agents
 
 | Demo | What it shows | Needs |
@@ -160,7 +166,7 @@ docs/demo_ideas.md            proposed and finished demos, per domain
 .claude/skills/               create-demo, discuss-demo
 ```
 
-Domains: vision, image_gen, audio, nlp, agents, ai_providers, serving, rl.
+Domains: vision, image_gen, audio, nlp, tabular, agents, ai_providers, serving, rl.
 
 ## License
 

@@ -129,7 +129,7 @@ Model serving as a discipline in its own right — taking a trained model and pu
 
 | # | Name | Description | Why | Status |
 |---|------|-------------|-----|--------|
-| 01 | XGBoost Classification | Train XGBoost on a structured dataset; compare to logistic regression baseline | XGBoost wins most tabular Kaggle competitions; essential practitioner baseline | 📋 Proposed |
+| 01 | XGBoost Classification | Train XGBoost on Titanic (real missing values, native NaN handling) vs an imputed logistic regression baseline; hold-out + 5-fold CV, gain importance vs LR coefficients side by side | XGBoost wins most tabular Kaggle competitions; essential practitioner baseline | ✅ Done |
 | 02 | SHAP Feature Importance | Explain any tree model's predictions with SHAP waterfall and beeswarm plots | Explainability is required in regulated industries; SHAP is the standard tool | 📋 Proposed |
 | 03 | AutoML with AutoGluon | Let AutoGluon find the best model + features on a dataset in one `fit()` call | Shows how far automation has come; useful benchmark before custom tuning | 📋 Proposed |
 | 04 | Anomaly Detection with Isolation Forest | Flag anomalous rows in a tabular dataset; visualize isolation scores | Anomaly detection is critical in fraud, ops, and data quality pipelines | 📋 Proposed |
