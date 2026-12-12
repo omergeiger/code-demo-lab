@@ -5,6 +5,8 @@ Simulates a k-armed Bernoulli bandit and compares two exploration strategies
 by averaging cumulative regret over multiple independent runs.
 """
 
+import argparse
+
 import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -110,7 +112,7 @@ class UCB1:
     Arms that have never been pulled are always selected first (infinite bonus).
     """
 
-    def __init__(self, k: int, c: float = 2.0):
+    def __init__(self, k: int, c: float = 0.5):
         """
         Initialize the agent.
 
@@ -213,7 +215,8 @@ def compute_cumulative_regret(env: BanditEnv, choices: np.ndarray) -> np.ndarray
 
 
 def run_experiments(
-    k: int, n_steps: int, n_runs: int, epsilon: float, c: float, base_seed: int
+    k: int, n_steps: int, n_runs: int, epsilon: float, c: float, base_seed: int,
+    verbose: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Run n_runs independent experiments for each agent.
@@ -225,8 +228,9 @@ def run_experiments(
     regret_ucb = np.zeros((n_runs, n_steps))
 
     print(f"Running {n_runs} independent experiments ({n_steps} steps each) ...")
-    print(f"  {'Run':<6}  {'ε-greedy':>10}  {'UCB1':>10}")
-    print(f"  {'-'*6}  {'-'*10}  {'-'*10}")
+    if verbose:
+        print(f"  {'Run':<6}  {'ε-greedy':>10}  {'UCB1':>10}")
+        print(f"  {'-'*6}  {'-'*10}  {'-'*10}")
     for i in range(n_runs):
         seed = base_seed + i
 
@@ -238,6 +242,8 @@ def run_experiments(
         _, choices_ucb = simulate(env_ucb, UCB1(k=k, c=c), n_steps)
         regret_ucb[i] = compute_cumulative_regret(env_ucb, choices_ucb)
 
+        if not verbose:
+            continue
         print(f"  {i+1:<6}  {regret_eg[i, -1]:>10.2f}  {regret_ucb[i, -1]:>10.2f}")
 
         if (i + 1) % 10 == 0:
@@ -272,7 +278,7 @@ def plot_regret_curves(
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
-    out = Path(__file__).parent / "regret_curves.png"
+    out = Path(__file__).parent / "output.png"  # regret_curves.png is the committed reference
     plt.savefig(out)
     print(f"Saved regret curves to {out}")
 
@@ -282,11 +288,18 @@ def plot_regret_curves(
 # ---------------------------------------------------------------------------
 
 def main():
+    parser = argparse.ArgumentParser(description="Multi-armed bandit: epsilon-greedy vs UCB1")
+    parser.add_argument("--c", type=float, default=0.5,
+                        help="UCB1 exploration constant (default 0.5; textbook UCB1 is sqrt(2)=1.414)")
+    parser.add_argument("-v", "--verbose", action="store_true",
+                        help="print the arm setup, step-by-step traces and per-run regret")
+    args = parser.parse_args()
+
     K = 10
     N_STEPS = 1000
     N_RUNS = 50
     EPSILON = 0.1
-    C = 2.0
+    C = args.c
     SEED = 42
 
     N_TRACE = 20  # steps shown in the step-by-step trace
@@ -295,6 +308,21 @@ def main():
     print(f"Setup: {K} arms, {N_STEPS} steps/run, {N_RUNS} runs, seed={SEED}")
     print(f"Agents: ε-greedy (ε={EPSILON})  |  UCB1 (c={C})\n")
 
+    if args.verbose:
+        print_internals(K, EPSILON, C, SEED, N_TRACE)
+
+    regret_eg, regret_ucb = run_experiments(K, N_STEPS, N_RUNS, EPSILON, C, SEED, args.verbose)
+
+    winner = "UCB1" if regret_ucb[-1] < regret_eg[-1] else "ε-greedy"
+    print("--- Results (mean cumulative regret after final step) ---")
+    print(f"  ε-greedy : {regret_eg[-1]:.2f}")
+    print(f"  UCB1     : {regret_ucb[-1]:.2f}")
+    print(f"  Winner   : {winner} (lower is better)\n")
+
+    plot_regret_curves(regret_eg, regret_ucb, EPSILON, C, N_RUNS)
+
+
+def print_internals(K, EPSILON, C, SEED, N_TRACE):
     trace_env = BanditEnv(k=K, seed=SEED)
     best_arm = int(np.argmax(trace_env.probs))
     probs_str = "  ".join(f"{p:.3f}" for p in trace_env.probs)
@@ -309,16 +337,6 @@ def main():
     print(f"\n--- Step-by-step trace: UCB1 ({N_TRACE} steps) ---")
     trace_episode(BanditEnv(k=K, seed=SEED), UCB1(k=K, c=C), N_TRACE)
     print()
-
-    regret_eg, regret_ucb = run_experiments(K, N_STEPS, N_RUNS, EPSILON, C, SEED)
-
-    winner = "UCB1" if regret_ucb[-1] < regret_eg[-1] else "ε-greedy"
-    print("--- Results (mean cumulative regret after final step) ---")
-    print(f"  ε-greedy : {regret_eg[-1]:.2f}")
-    print(f"  UCB1     : {regret_ucb[-1]:.2f}")
-    print(f"  Winner   : {winner} (lower is better)\n")
-
-    plot_regret_curves(regret_eg, regret_ucb, EPSILON, C, N_RUNS)
 
 
 if __name__ == "__main__":

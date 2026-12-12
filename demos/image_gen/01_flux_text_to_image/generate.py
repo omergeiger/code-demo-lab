@@ -12,8 +12,12 @@ all; diffusion lives on the diffusers/torch stack.
 """
 
 import argparse
+import os
 import sys
 import time
+
+from dotenv import load_dotenv, find_dotenv
+load_dotenv(find_dotenv())
 
 import torch
 
@@ -64,11 +68,13 @@ def confirm_download(repo, size, assume_yes=False, revision=None):
 
 
 def pick_device():
-    """Apple Silicon (MPS) > CUDA > CPU."""
-    if torch.backends.mps.is_available():
-        return "mps"
+    """DEVICE env var (e.g. from the root .env) > CUDA > Apple Silicon (MPS) > CPU."""
+    if os.environ.get("DEVICE"):
+        return os.environ["DEVICE"]
     if torch.cuda.is_available():
         return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
     return "cpu"
 
 

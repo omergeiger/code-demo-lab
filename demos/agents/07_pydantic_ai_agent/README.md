@@ -12,7 +12,7 @@ Extract a validated `StartupProfile` Pydantic model from unstructured text using
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # add your ANTHROPIC_API_KEY
+cp ../../../.env.example ../../../.env   # repo-root .env; add your ANTHROPIC_API_KEY
 ```
 
 The `.env` file holds one line:

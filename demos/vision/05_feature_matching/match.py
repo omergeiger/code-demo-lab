@@ -41,7 +41,7 @@ def main():
     else:
         paths = get_sample_images()
 
-    device = torch.device(os.environ.get("DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu"))
+    device = torch.device(os.environ.get("DEVICE") or ("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"))
     print(f"Device: {device}")
 
     torch.set_grad_enabled(False)

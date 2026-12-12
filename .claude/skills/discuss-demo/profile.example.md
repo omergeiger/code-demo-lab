@@ -37,3 +37,8 @@ on first save, gitignored); edit either one to match how you learn.
 ## Open threads
 
 <Questions raised but not yet explored. /discuss-demo adds to this list.>
+
+## Corrections log
+
+<Mental models the user held that turned out wrong, how they were corrected,
+and whether the correction was accepted. /discuss-demo adds to this list.>

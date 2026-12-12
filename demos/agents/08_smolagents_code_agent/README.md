@@ -2,9 +2,9 @@
 
 Analyze a sales CSV by giving a free-form task to a HuggingFace `CodeAgent`. The agent writes and executes Python (pandas, matplotlib) at each step rather than calling predefined tool schemas — the core difference from function-calling agents.
 
-**Model:** `Qwen/Qwen2.5-Coder-32B-Instruct` via HuggingFace Inference API (free tier as of June 2026; availability changes)  
+**Model:** `qwen2.5:7b` on local Ollama (default), or `Qwen/Qwen2.5-Coder-32B-Instruct` via the HuggingFace Inference API with `--backend hf` (free tier as of June 2026; availability changes)  
 **Framework:** smolagents 1.x (HuggingFace)  
-**Hardware:** API call (no local GPU required); Ollama fallback available
+**Hardware:** local Ollama by default; `--backend hf` runs the model remotely (no local GPU needed)
 
 > **Warning: this demo runs code the model writes, on your machine.** smolagents' default `LocalPythonInterpreter` runs it in-process and limits imports to an allowlist, but it is not a security boundary. For untrusted tasks use its Docker or E2B executors.
 
@@ -16,17 +16,19 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-To use the HuggingFace Inference API (recommended — stronger model):
+Default backend: local Ollama. Make sure it's running: `ollama run qwen2.5:7b`.
+
+To use the HuggingFace Inference API instead (stronger model; your CSV and prompts are sent to Hugging Face):
 
 1. Create a free account at [huggingface.co](https://huggingface.co)
 2. Go to **Settings → Access Tokens → New token** — a Read token is sufficient
-3. Create a `.env` file in this directory:
+3. Put the token in `.env` (repo root or this directory):
 
 ```
 HF_TOKEN=hf_...
 ```
 
-If `HF_TOKEN` is not set, the script automatically falls back to Ollama (`qwen2.5:7b` at `localhost:11434`). Make sure Ollama is running: `ollama run qwen2.5:7b`.
+4. Run with `--backend hf`. Having `HF_TOKEN` set does not switch the backend by itself.
 
 ## Run
 
@@ -36,6 +38,9 @@ python run.py
 
 # Custom CSV
 python run.py --csv /path/to/sales.csv
+
+# Use the HuggingFace Inference API (needs HF_TOKEN)
+python run.py --backend hf
 
 # Show model selection, full task, and verbose agent internals
 python run.py --verbose

@@ -2,7 +2,7 @@
 
 Concise, self-contained demos of modern AI/ML models and techniques, written to learn a model by running it.
 
-Each demo lives in its own folder with its own virtual environment and `requirements.txt`, runs end to end with no setup (no cloud, no API keys, no external hardware), and comes with a README that explains the model or technique at a practitioner level: the problem, the architecture, the trade-offs. First runs download model weights and sample data, typically under 1 GB per demo. Developed and tested on Apple Silicon (M2); PyTorch demos fall back to CPU (`DEVICE=cpu|cuda|mps` overrides).
+Each demo lives in its own folder with its own virtual environment and `requirements.txt`, runs end to end with no setup (no cloud, no API keys, no external hardware), and comes with a README that explains the model or technique at a practitioner level: the problem, the architecture, the trade-offs. First runs download model weights and sample data, typically under 1 GB per demo. Developed and tested on Apple Silicon (M2); PyTorch demos pick CUDA, then MPS, then CPU (`DEVICE=cpu|cuda|mps` overrides; the ONNX Runtime serving demo benchmarks on CPU by design).
 
 **Exceptions**, marked in the index below:
 
@@ -64,6 +64,12 @@ Landscape overview: [demos/vision/vision_overview.md](demos/vision/vision_overvi
 |---|---|---|
 | [Common libraries](demos/nlp/common_libraries/) | Preprocessing (spaCy, NLTK) and classic text classification (scikit-learn) |  |
 
+### Tabular
+
+| Demo | What it shows | Needs |
+|---|---|---|
+| [01 XGBoost vs logistic regression](demos/tabular/01_xgboost_classification/) | Boosted trees on raw NaNs vs an imputed linear baseline (Titanic), CV and side-by-side importance |  |
+
 ### Agents
 
 | Demo | What it shows | Needs |
@@ -76,7 +82,7 @@ Landscape overview: [demos/vision/vision_overview.md](demos/vision/vision_overvi
 | [05 Multi-agent pipeline](demos/agents/05_multi_agent_pipeline/) | Researcher → Writer → Critic → revision, in plain Python | Ollama |
 | [06 LangGraph agent](demos/agents/06_langgraph_agent/) | A self-correcting agent as a state graph | Ollama |
 | [07 Pydantic AI](demos/agents/07_pydantic_ai_agent/) | Typed, validated extraction into a Pydantic model | Key (Anthropic) |
-| [08 smolagents CodeAgent](demos/agents/08_smolagents_code_agent/) | An agent that writes pandas code to analyze a CSV | Ollama or HF, runs model code |
+| [08 smolagents CodeAgent](demos/agents/08_smolagents_code_agent/) | An agent that writes pandas code to analyze a CSV | Ollama (HF with `--backend hf`), runs model code |
 | [09 CrewAI crew](demos/agents/09_crewai_crew/) | Role-based crew with a sequential process | Ollama (Anthropic optional) |
 | [09a CrewAI hierarchical](demos/agents/09_crewai_crew/09a_hierarchical/) | A manager LLM assigns the tasks at runtime | Ollama (Anthropic optional) |
 | [13 Transformers inference](demos/agents/13_transformers_model/) | What LLM inference is at the library level: tokenize, generate, decode |  |
@@ -150,6 +156,49 @@ Looking for what to build? [docs/demo_ideas.md](docs/demo_ideas.md) lists propos
 
 ---
 
+## How this repo is tested
+
+Testing and fixing are done by an agent inside a framework a human set up. The human decides what gets fixed and what gets merged. Steps marked **[Human]** are human decisions; the full record, with reports and transcripts, is in [docs/testing/](docs/testing/).
+
+### An example: Tabular 01, built with `/create-demo`
+
+[Tabular 01: XGBoost vs logistic regression](demos/tabular/01_xgboost_classification/) wasn't written by hand. It came out of a `/create-demo` session, recorded as a test of the skill.
+
+- **The user** was a separate agent playing a terse, senior ML practitioner. It never saw the skill's instructions. It opened vaguely ("something tabular"), picked an idea from the backlog, asked for a dataset with real missing values, and added a feature-importance table partway through.
+- **The skill** showed the backlog and confirmed the plan before writing any files. It recorded the added request in the backlog, built the demo, ran it from a fresh venv and showed the output.
+- **The demo** meets the format every new demo is expected to meet: a default input that works out of the box, a `--verbose` flag that shows the internals, a two-part README, and an entry in `docs/demo_ideas.md` and in this index.
+- **The discussion** that followed with `/discuss-demo` is in the demo's [discussions.md](demos/tabular/01_xgboost_classification/discussions.md), labeled as a simulated session. In it, the skill corrected a wrong mental model ("XGBoost imputes NaN with the mean") using split thresholds from the demo's own trained model.
+
+### The test-and-fix loop
+
+1. **[Human]** Set the rules once:
+   - `fix`, cut from `main`, is the only merge candidate, and the agent never merges
+   - fixes are minimal
+   - every round is re-tested on a new branch
+   - the agent stops after each round
+2. **[Human]** Approve, edit or drop the proposed fixes for the round.
+3. **Fix round N:** one commit per approved item, tagged `rN-xx`, so each fix can be traced and reverted on its own.
+4. **Re-test on `retest-rN`:** cut from `fix` and tested from a fresh clone.
+   - A fixed baseline every round: code compiles, links resolve, no secrets, requirements match imports, the design-pattern scripts run, and the CPU demos run end to end.
+   - Targeted checks for each fix.
+   - New simulated-user sessions whenever a skill changed.
+5. **Report and stop:** each fix marked verified or not, with its commit, plus new issues and the proposed next round.
+6. **[Human]** Decide the next round, or stop and review `fix` for merging.
+
+**So far:** one independent repo test, one skill test, and two loop rounds.
+
+- **[Human]** Required testing against the GitHub copy only and approved each test plan. Decided to add Tabular 01 to `fix`. Approved all 10 round 1 fixes. Dropped one of the five proposed for round 2. Kept making the repo public for later.
+- Round 1's re-test found that one of the agent's own fixes had landed on the wrong line.
+- The simulated user caught the agent silently swapping an agreed baseline. That led to a new `/create-demo` rule: report every difference from the confirmed plan.
+- Round 2 verified both and found nothing new.
+
+**Limits:**
+
+- The same model runs the skills, plays the user and grades the results, so a pass means "the instructions can be followed", not "a real user was happy".
+- Testing ran on a CPU-only machine without API keys or Ollama. CUDA and MPS paths, and demos needing a GPU, a key or Ollama, were checked statically only.
+
+---
+
 ## Structure
 
 ```
@@ -157,10 +206,11 @@ demos/<domain>/<NN>_<name>/   one demo: script, requirements.txt, README.md
                               (variants nest inside, e.g. 03a_code_interpreter/)
 demos/oop/                    design patterns (the exception)
 docs/demo_ideas.md            proposed and finished demos, per domain
+docs/testing/                 test reports and transcripts from the test-and-fix loop
 .claude/skills/               create-demo, discuss-demo
 ```
 
-Domains: vision, image_gen, audio, nlp, agents, ai_providers, serving, rl.
+Domains: vision, image_gen, audio, nlp, tabular, agents, ai_providers, serving, rl.
 
 ## License
 

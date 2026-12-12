@@ -21,7 +21,11 @@ all tokens. Correct output, lower throughput than demo 13.
 
 import argparse
 import json
+import os
 import time
+
+from dotenv import load_dotenv, find_dotenv
+load_dotenv(find_dotenv())
 
 import torch
 import torch.nn as nn
@@ -322,7 +326,7 @@ def main():
     )
     args = parser.parse_args()
 
-    device = (
+    device = os.environ.get("DEVICE") or (
         "mps"  if torch.backends.mps.is_available() else
         "cuda" if torch.cuda.is_available()          else
         "cpu"
