@@ -1,0 +1,6 @@
+smolagents[openai]>=1.10.0
+pandas>=2.0.0
+matplotlib>=3.8.0
+python-dotenv>=1.0.0
+# Optional: install litellm for Ollama fallback when HF_TOKEN is not set
+# litellm>=1.30.0

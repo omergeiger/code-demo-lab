@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Patterns Quiz</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --creat: #2563eb;
+      --struct: #0d9488;
+      --behav: #7c3aed;
+      --correct: #16a34a;
+      --correct-bg: #f0fdf4;
+      --wrong: #dc2626;
+      --wrong-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+    .screen { display: none; width: 100%; max-width: 660px; }
+    .screen.active { display: block; }
+
+    /* ── Start ── */
+    .start-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,.06);
+      text-align: center;
+    }
+    .start-card h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: .25rem; }
+    .start-card .sub { color: var(--muted); font-size: .9375rem; margin-bottom: 2rem; }
+    .mode-section { margin-bottom: .75rem; }
+    .mode-grid { display: grid; gap: .625rem; }
+    .mode-grid.cols-1 { grid-template-columns: 1fr; }
+    .mode-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .mode-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .mode-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .875rem 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .15s, background .15s, transform .12s;
+    }
+    .mode-btn:hover { background: #f1f5f9; border-color: #94a3b8; transform: translateY(-1px); }
+    .mode-btn .ml { display: block; font-weight: 600; font-size: .9375rem; }
+    .mode-btn .md { font-size: .8125rem; color: var(--muted); margin-top: .2rem; }
+    .mode-btn.c:hover { border-color: var(--creat); }
+    .mode-btn.s:hover { border-color: var(--struct); }
+    .mode-btn.b:hover { border-color: var(--behav); }
+
+    /* ── Question ── */
+    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .625rem; }
+    .q-counter { font-size: .875rem; color: var(--muted); font-weight: 500; }
+    .q-score {
+      font-size: .875rem; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: .25rem .75rem;
+    }
+    .prog-wrap { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 1.25rem; }
+    .prog-fill { height: 100%; border-radius: 99px; background: #334155; transition: width .3s ease; }
+
+    .q-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.625rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.05); margin-bottom: .875rem;
+    }
+    .q-meta { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .875rem; }
+    .badge {
+      font-size: .7rem; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; padding: .2rem .6rem; border-radius: 99px; border: 1.5px solid;
+    }
+    .badge-c { color: var(--creat); border-color: #bfdbfe; background: #eff6ff; }
+    .badge-s { color: var(--struct); border-color: #99f6e4; background: #f0fdfa; }
+    .badge-b { color: var(--behav); border-color: #ddd6fe; background: #f5f3ff; }
+    .badge-t { color: var(--muted); border-color: var(--border); background: var(--bg); font-weight: 500; }
+    .q-prompt { font-size: 1rem; line-height: 1.65; }
+    .q-prompt code, .exp code, .choice-btn code {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: .85em; background: #f1f5f9;
+      padding: .1em .35em; border-radius: 4px; color: #0f172a;
+    }
+
+    .choices { display: grid; gap: .625rem; margin-bottom: .875rem; }
+    .choices.names  { grid-template-columns: 1fr 1fr; }
+    .choices.shapes { grid-template-columns: 1fr; }
+    .choice-btn {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: .8rem 1rem;
+      cursor: pointer; font-size: .9375rem; font-weight: 500;
+      color: var(--text); text-align: left; line-height: 1.45;
+      transition: background .12s, border-color .12s;
+    }
+    .choice-btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+    .choice-btn:disabled { cursor: default; }
+    .choice-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: #14532d; }
+    .choice-btn.wrong   { background: var(--wrong-bg);   border-color: var(--wrong);   color: #7f1d1d; }
+    .choice-btn.dimmed  { opacity: .4; }
+    .choice-btn.correct code { background: rgba(22,163,74,.12); }
+    .choice-btn.wrong   code { background: rgba(220,38,38,.12); }
+
+    .exp {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 10px; padding: .875rem 1.125rem;
+      font-size: .9rem; line-height: 1.6; color: var(--muted);
+      display: none; margin-bottom: .875rem;
+    }
+    .exp.show { display: block; }
+    .exp .icon { margin-right: .35rem; }
+
+    .q-foot { display: flex; justify-content: flex-end; }
+    .next-btn {
+      background: #1e293b; color: #fff; border: none;
+      border-radius: 10px; padding: .7rem 1.5rem;
+      font-size: .9375rem; font-weight: 600; cursor: pointer;
+      display: none; transition: background .15s;
+    }
+    .next-btn:hover { background: #0f172a; }
+    .next-btn.show { display: block; }
+
+    /* ── Results ── */
+    .res-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 2rem 2.25rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,.06);
+    }
+    .res-card h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: .2rem; }
+    .res-sub { color: var(--muted); font-size: .875rem; margin-bottom: 1.75rem; }
+    .big-score { text-align: center; margin-bottom: 1.75rem; }
+    .big-frac { font-size: 3rem; font-weight: 900; line-height: 1; }
+    .big-pct  { font-size: 1.125rem; color: var(--muted); margin-top: .2rem; }
+    .big-bar  { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: .75rem; max-width: 260px; margin-left: auto; margin-right: auto; }
+    .big-bar-fill { height: 100%; border-radius: 99px; background: #334155; transition: width .7s ease; }
+
+    .cat-breakdown { margin-bottom: 1.5rem; }
+    .cat-row { display: grid; grid-template-columns: 100px 1fr 52px; align-items: center; gap: .75rem; margin-bottom: .625rem; }
+    .cat-lbl { font-size: .875rem; font-weight: 600; }
+    .cat-bar-wrap { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; border-radius: 99px; transition: width .6s ease; }
+    .cat-bar-fill.c { background: var(--creat); }
+    .cat-bar-fill.s { background: var(--struct); }
+    .cat-bar-fill.b { background: var(--behav); }
+    .cat-sc { font-size: .8125rem; font-weight: 600; color: var(--muted); text-align: right; }
+
+    .missed-sec { margin-bottom: 1.5rem; }
+    .missed-sec h4 { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .5rem; }
+    .missed-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .missed-tag { font-size: .8125rem; font-weight: 500; background: var(--wrong-bg); color: var(--wrong); border: 1px solid #fecaca; border-radius: 6px; padding: .2rem .6rem; }
+
+    .res-actions { display: flex; gap: .625rem; }
+    .act-btn {
+      flex: 1; padding: .7rem; border-radius: 10px; font-size: .9375rem;
+      font-weight: 600; cursor: pointer; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--text); transition: background .12s, border-color .12s;
+    }
+    .act-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .act-btn.primary { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .act-btn.primary:hover { background: #0f172a; }
+
+    @media (max-width: 480px) {
+      .choices.names { grid-template-columns: 1fr; }
+      .mode-grid.cols-2, .mode-grid.cols-3 { grid-template-columns: 1fr; }
+      body { padding: 1rem .875rem; }
+      .start-card, .res-card { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Start ─────────────────────────────────────── -->
+<div id="s-start" class="screen active">
+  <div class="start-card">
+    <h1>Design Patterns Quiz</h1>
+    <p class="sub">23 GoF patterns &nbsp;·&nbsp; 3 question types &nbsp;·&nbsp; instant feedback</p>
+
+    <div class="mode-section">
+      <div class="mode-grid cols-1">
+        <button class="mode-btn" onclick="startQuiz('full')">
+          <span class="ml">Full Quiz</span>
+          <span class="md">All 30 questions — every pattern covered at least once</span>
+        </button>
+      </div>
+    </div>
+    <div class="mode-section">
+      <div class="mode-grid cols-2">
+        <button class="mode-btn" onclick="startQuiz('quick')">
+          <span class="ml">Quick Fire</span>
+          <span class="md">10 random questions</span>
+        </button>
+        <button class="mode-btn" id="btn-retry" style="display:none" onclick="startQuiz('missed')">
+          <span class="ml">Retry Missed</span>
+          <span class="md">Questions you got wrong last time</span>
+        </button>
+      </div>
+    </div>
+    <div class="mode-section">
+      <div class="mode-grid cols-3">
+        <button class="mode-btn c" onclick="startQuiz('Creational')">
+          <span class="ml">Creational</span>
+          <span class="md">5 patterns</span>
+        </button>
+        <button class="mode-btn s" onclick="startQuiz('Structural')">
+          <span class="ml">Structural</span>
+          <span class="md">7 patterns</span>
+        </button>
+        <button class="mode-btn b" onclick="startQuiz('Behavioral')">
+          <span class="ml">Behavioral</span>
+          <span class="md">11 patterns</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Question ───────────────────────────────────── -->
+<div id="s-question" class="screen">
+  <div class="q-header">
+    <span class="q-counter" id="q-counter">Q 1 / 30</span>
+    <span class="q-score" id="q-score">0 ✓</span>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="q-card">
+    <div class="q-meta" id="q-meta"></div>
+    <p class="q-prompt" id="q-prompt"></p>
+  </div>
+  <div class="choices" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="q-foot">
+    <button class="next-btn" id="next-btn" onclick="nextQ()">Next →</button>
+  </div>
+</div>
+
+<!-- ── Results ────────────────────────────────────── -->
+<div id="s-results" class="screen">
+  <div class="res-card">
+    <h2>Quiz Complete</h2>
+    <p class="res-sub" id="res-sub"></p>
+    <div class="big-score">
+      <div class="big-frac" id="big-frac"></div>
+      <div class="big-pct"  id="big-pct"></div>
+      <div class="big-bar"><div class="big-bar-fill" id="big-bar" style="width:0%"></div></div>
+    </div>
+    <div class="cat-breakdown" id="cat-bd"></div>
+    <div class="missed-sec" id="missed-sec" style="display:none">
+      <h4>Patterns to review</h4>
+      <div class="missed-tags" id="missed-tags"></div>
+    </div>
+    <div class="res-actions">
+      <button class="act-btn" onclick="showStart()">← Home</button>
+      <button class="act-btn" id="retry-res-btn" style="display:none" onclick="startQuiz('missed')">Retry missed</button>
+      <button class="act-btn primary" id="again-btn">Play again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Question bank ──────────────────────────────────────────────────────────────
+const Q = [
+  // ── Creational (Q1–Q5, one per pattern + Q24–Q25 extras via doubled patterns below) ──
+  {
+    type:'scenario', pattern:'Singleton', category:'Creational',
+    prompt:'An <code>AppConfig</code> object reads environment variables once at startup. Every module — database, cache, and checkout — calls <code>AppConfig()</code> and receives the exact same object back.',
+    answer:'Singleton',
+    dis:['Facade','Prototype','Flyweight'],
+    exp:'Singleton guarantees exactly one instance. Every caller gets the same object — not a copy, the same reference. In Python, the class overrides <code>__new__</code> and guards with a <code>threading.Lock</code>.'
+  },
+  {
+    type:'intent', pattern:'Factory Method', category:'Creational',
+    prompt:'Define an interface for creating an object, but let subclasses decide which class to instantiate.',
+    answer:'Factory Method',
+    dis:['Abstract Factory','Builder','Prototype'],
+    exp:'Factory Method hands the "which type?" decision to the subclass. The base class calls <code>create_x()</code>; each subclass returns a different concrete product. Caller code only ever sees the base type.'
+  },
+  {
+    type:'scenario', pattern:'Abstract Factory', category:'Creational',
+    prompt:'A <code>provision_stack(factory)</code> function creates a compute instance, object store, and managed database. Passing <code>AWSFactory</code> yields EC2 + S3 + RDS; passing <code>GCPFactory</code> yields Compute Engine + GCS + Cloud SQL.',
+    answer:'Abstract Factory',
+    dis:['Factory Method','Bridge','Strategy'],
+    exp:'Abstract Factory creates entire families of related objects. Swapping the factory swaps the whole product family — the caller never names a specific cloud product class.'
+  },
+  {
+    type:'shape', pattern:'Builder', category:'Creational',
+    prompt:'Which description best matches the <strong>Builder</strong> pattern?',
+    answer:'A fluent API with setter methods that return <code>self</code>; a terminal <code>.build()</code> produces the final immutable object',
+    dis:[
+      'Wraps an object of the same interface, adding one cross-cutting concern per layer',
+      'Delegates all actions to a current-state object; swapping the state changes behaviour',
+      'Calls an abstract <code>create_x()</code> that subclasses override to return a concrete type'
+    ],
+    exp:'Builder separates construction from representation. The fluent interface lets callers set only what they need; <code>.build()</code> validates and freezes the result — ideal for objects with many optional fields.'
+  },
+  {
+    type:'scenario', pattern:'Prototype', category:'Creational',
+    prompt:'A machine-learning framework deep-copies a fully-configured baseline <code>TrainingConfig</code> in under 1 ms. Building one from scratch triggers a 200 ms hyperparameter initialisation phase.',
+    answer:'Prototype',
+    dis:['Flyweight','Memento','Builder'],
+    exp:'Prototype clones an existing instance rather than constructing from scratch. Deep copy is critical here — shallow copy would share mutable nested fields (like the augmentations list) between original and clone.'
+  },
+  // ── Structural (Q6–Q12) ──
+  {
+    type:'intent', pattern:'Adapter', category:'Structural',
+    prompt:'Convert the interface of a class into another interface that clients expect, enabling classes with incompatible interfaces to work together.',
+    answer:'Adapter',
+    dis:['Facade','Proxy','Bridge'],
+    exp:'Adapter is a translation layer. The client uses the target interface; the adapter translates each call to the adaptee\'s API. Neither the client nor the adaptee is modified.'
+  },
+  {
+    type:'scenario', pattern:'Bridge', category:'Structural',
+    prompt:'A notification system has <code>ImmediateSender</code> and <code>DigestSender</code>. Each can deliver via <code>EmailChannel</code>, <code>SlackChannel</code>, or <code>SMSChannel</code>. Adding a fourth channel is one new class — not six.',
+    answer:'Bridge',
+    dis:['Decorator','Strategy','Abstract Factory'],
+    exp:'Bridge separates abstraction (when/how to send) from implementation (which channel) so both vary independently. Without it, 2 senders × 3 channels = 6 subclasses; with Bridge it\'s 2 + 3.'
+  },
+  {
+    type:'shape', pattern:'Composite', category:'Structural',
+    prompt:'Which description best matches the <strong>Composite</strong> pattern?',
+    answer:'A <code>Leaf</code> and a <code>Composite</code> both implement the same interface; the composite holds and delegates to a list of children',
+    dis:[
+      'A stand-in that controls access to the real object through the same interface',
+      'A chain where each node either handles the request or forwards it to the next',
+      'Each element has <code>accept(visitor)</code>; visitor has a <code>visit_X()</code> per type'
+    ],
+    exp:'Composite lets clients treat individual objects and compositions uniformly. <code>headcount()</code> on a leaf returns 1; on a composite it returns the recursive sum — no type-checking needed.'
+  },
+  {
+    type:'scenario', pattern:'Decorator', category:'Structural',
+    prompt:'An HTTP client is wrapped with an <code>AuthDecorator</code> (injects Bearer token), then a <code>RetryDecorator</code> (retries 503s), then a <code>LoggingDecorator</code> (records timing). Each wrapper implements <code>HttpClient</code>.',
+    answer:'Decorator',
+    dis:['Proxy','Chain of Responsibility','Adapter'],
+    exp:'Each Decorator adds one concern and delegates the core call inward. The stack is assembled at runtime with ordinary object construction. Each ring is independently removable — no subclass explosion.'
+  },
+  {
+    type:'intent', pattern:'Facade', category:'Structural',
+    prompt:'Provide a single simplified interface that hides the complexity of a subsystem from its callers.',
+    answer:'Facade',
+    dis:['Adapter','Mediator','Proxy'],
+    exp:'Facade defines a higher-level interface that makes the subsystem easier to use. All orchestration is hidden inside; callers only need one clean method like <code>place_order()</code>.'
+  },
+  {
+    type:'scenario', pattern:'Flyweight', category:'Structural',
+    prompt:'A game spawns 50,000 particles. All fire particles share one <code>ParticleType</code> object storing texture, colour, and blend mode. Each particle only stores its own position and velocity.',
+    answer:'Flyweight',
+    dis:['Prototype','Singleton','Composite'],
+    exp:'Flyweight splits state into intrinsic (shared, immutable) and extrinsic (unique per instance). Memory scales with the number of unique types, not the instance count.'
+  },
+  {
+    type:'shape', pattern:'Proxy', category:'Structural',
+    prompt:'Which description best matches the <strong>Proxy</strong> pattern?',
+    answer:'Implements the same interface as the real subject; intercepts calls to add caching, access control, or lazy initialisation — callers cannot tell it apart from the real thing',
+    dis:[
+      'Wraps a component adding behaviour per layer, each delegating the core call inward',
+      'Provides a simple interface that orchestrates calls to several subsystem classes',
+      'Converts one interface into the interface another class expects'
+    ],
+    exp:'Proxy is a transparent stand-in. A caching proxy returns early on a hit and delegates to the real DB on a miss. The caller writes the same code either way.'
+  },
+  // ── Behavioral (Q13–Q23) ──
+  {
+    type:'scenario', pattern:'Chain of Responsibility', category:'Behavioral',
+    prompt:'An expense request for $18,000 is declined by the TeamLead (limit $500) and Manager (limit $5,000), then approved by the Director (limit $25,000). The submitter never knew which approver acted.',
+    answer:'Chain of Responsibility',
+    dis:['Command','State','Strategy'],
+    exp:'Each handler decides "mine or pass up." The sender only knows the first handler in the chain. Sender and receiver are fully decoupled — the chain can change independently of requests.'
+  },
+  {
+    type:'intent', pattern:'Command', category:'Behavioral',
+    prompt:'Encapsulate a request as an object, thereby enabling queuing, logging, scheduling, and undoable operations.',
+    answer:'Command',
+    dis:['Memento','Chain of Responsibility','Strategy'],
+    exp:'Command turns a verb into a noun. Once a request is an object it can be stored, queued, reversed, or replayed. Database migrations are a natural fit — each has <code>up()</code> and <code>down()</code>.'
+  },
+  {
+    type:'scenario', pattern:'Interpreter', category:'Behavioral',
+    prompt:'Product filters are written as <code>and_(cmp("price", "&lt;", 50), cmp("in_stock", "==", True))</code>. Each node — Comparison, And, Or, Not — evaluates itself against a product dict.',
+    answer:'Interpreter',
+    dis:['Strategy','Visitor','Iterator'],
+    exp:'Interpreter maps grammar rules to classes. Each node in the expression tree has an <code>interpret()</code> method. New operators are new classes; the evaluator never changes.'
+  },
+  {
+    type:'shape', pattern:'Iterator', category:'Behavioral',
+    prompt:'Which description best matches the <strong>Iterator</strong> pattern?',
+    answer:'Implements <code>__iter__</code> and <code>__next__</code>; raises <code>StopIteration</code> when exhausted; callers traverse with a plain <code>for</code> loop regardless of the underlying structure',
+    dis:[
+      'Each element has <code>accept(visitor)</code>; visitor has a <code>visit_X()</code> per type',
+      'Holds a reference to the next handler; each node processes or forwards',
+      'All components hold a reference to a central hub; hub routes messages between them'
+    ],
+    exp:'Iterator hides "how to get the next element." A paginated API iterator manages cursors and page fetches internally — the caller just writes <code>for user in iterator</code>.'
+  },
+  {
+    type:'scenario', pattern:'Mediator', category:'Behavioral',
+    prompt:'A motion sensor, thermostat, smart lights, and security panel each hold only a reference to a central hub. When motion is detected the hub activates lights and thermostat. No device holds a reference to any other device.',
+    answer:'Mediator',
+    dis:['Observer','Facade','Chain of Responsibility'],
+    exp:'Mediator centralises communication. Devices are decoupled from each other — they only know the hub. Adding a new device requires updating the hub\'s routing logic only, not every other device.'
+  },
+  {
+    type:'intent', pattern:'Memento', category:'Behavioral',
+    prompt:'Capture and externalise an object\'s internal state so that the object can be restored to that state later, without violating encapsulation.',
+    answer:'Memento',
+    dis:['Prototype','Command','State'],
+    exp:'Memento produces an opaque snapshot token. Only the originator knows what\'s inside. The caretaker (e.g. SaveManager) stores and returns mementos without ever reading their contents.'
+  },
+  {
+    type:'scenario', pattern:'Observer', category:'Behavioral',
+    prompt:'A CI/CD <code>Build</code> transitions through RUNNING → PASSED → FAILED. A Slack notifier, deployment trigger, and email alerter each react independently. The <code>Build</code> class does not import any of them.',
+    answer:'Observer',
+    dis:['Mediator','Command','State'],
+    exp:'Observer defines a one-to-many dependency. Observers subscribe from the outside; the subject never imports them. Adding a new observer requires zero changes to <code>Build</code>.'
+  },
+  {
+    type:'shape', pattern:'State', category:'Behavioral',
+    prompt:'Which description best matches the <strong>State</strong> pattern?',
+    answer:'Each state is its own class implementing a shared interface; the context delegates all behaviour to the current state, which switches itself on valid transitions',
+    dis:[
+      'One class per algorithm; the context holds a strategy reference and swaps at runtime',
+      'Base class defines a final sequence calling abstract steps that subclasses override',
+      'A handler processes the request or passes it to the next handler in the chain'
+    ],
+    exp:'State moves each branch of an if/elif chain into its own class. Invalid transitions call <code>_illegal()</code> inside the state — the context itself has no conditionals at all.'
+  },
+  {
+    type:'intent', pattern:'Strategy', category:'Behavioral',
+    prompt:'Define a family of algorithms, encapsulate each one, and make them interchangeable so the algorithm can vary independently from the clients that use it.',
+    answer:'Strategy',
+    dis:['Template Method','Command','State'],
+    exp:'Strategy externalises the whole algorithm. The context holds a strategy reference and calls it. Swapping strategies at runtime changes behaviour without touching the context.'
+  },
+  {
+    type:'scenario', pattern:'Template Method', category:'Behavioral',
+    prompt:'An ETL base class calls <code>_connect → _extract → _validate → _transform → _load → _disconnect</code> in a fixed order. <code>CsvFileETL</code> and <code>ApiETL</code> override only the source-specific steps.',
+    answer:'Template Method',
+    dis:['Strategy','Builder','Facade'],
+    exp:'Template Method fixes the sequence in the base class and lets subclasses fill in specific steps. Hollywood Principle: "don\'t call us, we\'ll call you" — the base class calls the abstract steps.'
+  },
+  {
+    type:'intent', pattern:'Visitor', category:'Behavioral',
+    prompt:'Represent an operation to be performed on elements of an object structure, letting you define new operations without changing the element classes.',
+    answer:'Visitor',
+    dis:['Decorator','Command','Iterator'],
+    exp:'Visitor adds operations from the outside via double dispatch. Each element has <code>accept(visitor)</code>; the visitor has <code>visit_X()</code> per type. New operation = new visitor class, no element class touched.'
+  },
+  // ── 7 extra questions (patterns that deserve reinforcement) ──
+  {
+    type:'intent', pattern:'Observer', category:'Behavioral',
+    prompt:'Define a one-to-many dependency so that when one object changes state, all its dependents are notified and updated automatically.',
+    answer:'Observer',
+    dis:['Mediator','Chain of Responsibility','Facade'],
+    exp:'Observer is the backbone of event-driven systems. The subject maintains a subscriber list and fires each one on state change. It never needs to know what the observers do with the notification.'
+  },
+  {
+    type:'shape', pattern:'Mediator', category:'Behavioral',
+    prompt:'Which description best matches the <strong>Mediator</strong> pattern?',
+    answer:'All components hold only a reference to a central mediator; the mediator routes messages between them, reducing N² couplings to N',
+    dis:[
+      'A subject holds a subscriber list and broadcasts to all of them on state change',
+      'A single interface hides and orchestrates calls to multiple subsystem classes',
+      'Each handler in a chain decides to handle or forward; sender knows only the first handler'
+    ],
+    exp:'Mediator vs Observer: the Mediator hub both receives and directs traffic; the Observer subject only broadcasts. Smart home devices talk through a hub (Mediator); a build notifies a subscriber list (Observer).'
+  },
+  {
+    type:'scenario', pattern:'Strategy', category:'Behavioral',
+    prompt:'A checkout engine calls <code>strategy.calculate(shipment)</code> to price delivery. <code>StandardPost</code>, <code>ExpressCarrier</code>, and <code>OvernightDelivery</code> are interchangeable objects. Adding a new carrier requires no changes to checkout.',
+    answer:'Strategy',
+    dis:['Template Method','State','Factory Method'],
+    exp:'Strategy encapsulates the whole algorithm. The context is closed for modification but open for extension — new carrier, new class. The checkout engine only ever calls <code>.calculate()</code>.'
+  },
+  {
+    type:'shape', pattern:'Template Method', category:'Behavioral',
+    prompt:'Which description best matches the <strong>Template Method</strong> pattern?',
+    answer:'Base class defines a final <code>run()</code> calling abstract <code>_step_a()</code>, <code>_step_b()</code>…; subclasses override only the variable steps, never the sequence itself',
+    dis:[
+      'Context holds a strategy reference; swapping it replaces the entire algorithm at runtime',
+      'A builder accumulates settings through chained setters; <code>.build()</code> finalises the product',
+      'Each state class implements all actions; illegal transitions call a shared <code>_illegal()</code> helper'
+    ],
+    exp:'Template Method vs Strategy: Template Method fixes the skeleton and lets subclasses vary steps (inheritance). Strategy externalises the whole algorithm (composition). Same goal, different mechanism.'
+  },
+  {
+    type:'scenario', pattern:'Decorator', category:'Structural',
+    prompt:'You build <code>LoggingDecorator(RetryDecorator(AuthDecorator(RealHttpClient())))</code>. All four implement <code>HttpClient</code>. Removing the retry layer means deleting one wrapper — no other class is modified.',
+    answer:'Decorator',
+    dis:['Proxy','Composite','Adapter'],
+    exp:'Decorator is composable wrapping. Each layer does its own work and delegates the core call inward. The stack is built at runtime with ordinary object construction — no subclassing required.'
+  },
+  {
+    type:'intent', pattern:'Proxy', category:'Structural',
+    prompt:'Provide a surrogate or placeholder for another object to control access to it.',
+    answer:'Proxy',
+    dis:['Adapter','Decorator','Facade'],
+    exp:'Proxy vs Decorator: Proxy controls access (caching, lazy init, auth check); Decorator adds behaviour. Proxy wraps a fixed subject; Decorator stacks freely. Both share the subject\'s interface.'
+  },
+  {
+    type:'scenario', pattern:'State', category:'Behavioral',
+    prompt:'An order starts as <code>DraftState</code>. Calling <code>ship()</code> prints "not allowed in this state." After <code>confirm()</code> it becomes <code>ConfirmedState</code> and <code>ship()</code> now succeeds. The <code>Order</code> context has no if/elif chains.',
+    answer:'State',
+    dis:['Strategy','Chain of Responsibility','Command'],
+    exp:'State moves conditional logic out of the context and into state objects. Each state class handles its own valid and invalid transitions. The context stays clean — it just delegates to <code>self.state</code>.'
+  }
+];
+
+// ── State ──────────────────────────────────────────────────────────────────────
+let mode = 'full';
+let queue = [];
+let idx = 0;
+let score = 0;
+let choices = [];
+let correctIdx = -1;
+let answered = {};   // idx → bool
+let missedQ = [];
+let lastMissed = [];
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function catCls(cat) {
+  return { Creational:'c', Structural:'s', Behavioral:'b' }[cat] || 'b';
+}
+function typeLabel(t) {
+  return { scenario:'Scenario', intent:'Intent', shape:'Shape' }[t] || t;
+}
+
+// ── Quiz flow ──────────────────────────────────────────────────────────────────
+function startQuiz(m) {
+  mode = m;
+  idx = 0; score = 0; missedQ = []; answered = {};
+  document.getElementById('again-btn').onclick = () => startQuiz(mode);
+
+  if (m === 'full')    queue = shuffle(Q);
+  else if (m === 'quick')   queue = shuffle(Q).slice(0, 10);
+  else if (m === 'missed')  queue = shuffle(lastMissed);
+  else                      queue = shuffle(Q.filter(q => q.category === m));
+
+  show('s-question');
+  render();
+}
+
+function render() {
+  const q = queue[idx];
+  const total = queue.length;
+
+  document.getElementById('q-counter').textContent = `Q ${idx + 1} / ${total}`;
+  document.getElementById('q-score').textContent = `${score} ✓`;
+  document.getElementById('prog').style.width = `${(idx / total) * 100}%`;
+
+  const cc = catCls(q.category);
+  document.getElementById('q-meta').innerHTML =
+    `<span class="badge badge-${cc}">${q.category}</span>` +
+    `<span class="badge badge-t">${typeLabel(q.type)}</span>`;
+
+  document.getElementById('q-prompt').innerHTML = q.prompt;
+
+  choices = shuffle([q.answer, ...q.dis]);
+  correctIdx = choices.indexOf(q.answer);
+
+  const isShape = q.type === 'shape';
+  const wrap = document.getElementById('choices');
+  wrap.className = 'choices ' + (isShape ? 'shapes' : 'names');
+  wrap.innerHTML = '';
+
+  choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = c;
+    btn.onclick = () => pick(i);
+    wrap.appendChild(btn);
+  });
+
+  const exp = document.getElementById('exp');
+  exp.className = 'exp';
+  exp.innerHTML = '';
+
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn';
+  nb.textContent = idx === queue.length - 1 ? 'See Results →' : 'Next →';
+}
+
+function pick(chosen) {
+  const q = queue[idx];
+  const ok = chosen === correctIdx;
+
+  document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correctIdx)            btn.classList.add('correct');
+    else if (i === chosen && !ok)    btn.classList.add('wrong');
+    else                             btn.classList.add('dimmed');
+  });
+
+  if (ok) score++;
+  else    missedQ.push(q);
+  answered[idx] = ok;
+
+  document.getElementById('q-score').textContent = `${score} ✓`;
+
+  const exp = document.getElementById('exp');
+  exp.innerHTML = `<span class="icon">${ok ? '✅' : '❌'}</span>${q.exp}`;
+  exp.classList.add('show');
+
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQ() {
+  idx++;
+  if (idx >= queue.length) showResults();
+  else render();
+}
+
+// ── Results ────────────────────────────────────────────────────────────────────
+function showResults() {
+  const total = queue.length;
+  const pct = Math.round((score / total) * 100);
+
+  const modeLabels = {
+    full:'Full Quiz · 30 questions', quick:'Quick Fire · 10 questions',
+    missed:'Retry Missed', Creational:'Creational Patterns',
+    Structural:'Structural Patterns', Behavioral:'Behavioral Patterns'
+  };
+  document.getElementById('res-sub').textContent = modeLabels[mode] || '';
+  document.getElementById('big-frac').textContent = `${score} / ${total}`;
+  document.getElementById('big-pct').textContent  = `${pct}%`;
+  setTimeout(() => { document.getElementById('big-bar').style.width = `${pct}%`; }, 80);
+
+  // Category rows
+  const bd = document.getElementById('cat-bd');
+  bd.innerHTML = '';
+  ['Creational','Structural','Behavioral'].forEach(cat => {
+    const idxs = queue.reduce((a, q, i) => { if (q.category === cat) a.push(i); return a; }, []);
+    if (!idxs.length) return;
+    const correct = idxs.filter(i => answered[i]).length;
+    const ct = idxs.length;
+    const cp = Math.round((correct / ct) * 100);
+    const cc = catCls(cat);
+    bd.innerHTML += `
+      <div class="cat-row">
+        <span class="cat-lbl">${cat}</span>
+        <div class="cat-bar-wrap"><div class="cat-bar-fill ${cc}" style="width:0%" data-w="${cp}"></div></div>
+        <span class="cat-sc">${correct}/${ct}</span>
+      </div>`;
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.cat-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 120);
+
+  // Missed patterns
+  lastMissed = missedQ;
+  const unique = [...new Set(missedQ.map(q => q.pattern))];
+  const ms = document.getElementById('missed-sec');
+  const retryRes = document.getElementById('retry-res-btn');
+  const retryStart = document.getElementById('btn-retry');
+
+  if (unique.length) {
+    ms.style.display = 'block';
+    document.getElementById('missed-tags').innerHTML =
+      unique.map(p => `<span class="missed-tag">${p}</span>`).join('');
+    retryRes.style.display = 'block';
+    retryStart.style.display = 'block';
+  } else {
+    ms.style.display = 'none';
+    retryRes.style.display = 'none';
+  }
+
+  show('s-results');
+}
+
+function showStart() { show('s-start'); }
+</script>
+</body>
+</html>

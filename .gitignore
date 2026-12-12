@@ -1,0 +1,45 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Model weights
+*.pt
+*.pth
+*.onnx
+*.onnx.data
+*.tflite
+
+# Demo outputs
+output.jpg
+output.png
+sample.jpg
+# Reference outputs shown in the README
+!demos/vision/*/output.jpg
+
+# Ultralytics
+runs/
+
+# macOS
+.DS_Store
+hf_cache
+
+# Environment variables
+.env
+
+# IDE
+.idea/
+
+# External course material
+ai-agents-for-beginners/
+claude-notes---ai-agents-for-beginners.md
+
+# Downloaded datasets
+demos/vision/07_clip_finetune_eurosat/data/
+
+# Personal learner profile written by /discuss-demo
+.claude/skills/discuss-demo/profile.md

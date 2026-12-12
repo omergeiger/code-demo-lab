@@ -1,0 +1,15 @@
+# CL01 — spaCy + NLTK
+spacy
+nltk
+
+# CL02 — spaCy + scikit-learn
+scikit-learn
+
+# CL03 — Gensim + spaCy
+gensim
+
+# CL04 — spaCy + regex (stdlib re, no extra package)
+
+# CL05 — NLTK + matplotlib
+matplotlib
+wordcloud

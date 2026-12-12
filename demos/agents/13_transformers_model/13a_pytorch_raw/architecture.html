@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Qwen2.5-0.5B Architecture — Demo 13a</title>
+  <style>
+    :root {
+      --bg:      #0d1117;
+      --surface: #161b22;
+      --border:  #30363d;
+      --embed:   #7c3aed;
+      --norm:    #d97706;
+      --attn:    #2563eb;
+      --mlp:     #059669;
+      --output:  #db2777;
+      --rope:    #0891b2;
+      --text:    #e6edf3;
+      --muted:   #8b949e;
+      --shape:   #58a6ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 2rem 1.5rem 4rem;
+      min-height: 100vh;
+    }
+
+    header { text-align: center; margin-bottom: 1.75rem; }
+    header h1 { font-size: 1.65rem; font-weight: 700; }
+    header p  { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+
+    code {
+      font-family: 'Courier New', monospace;
+      background: #1c2128;
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 0.85em;
+    }
+
+    /* ── stats bar ── */
+    .stats {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .stat span { color: var(--text); font-weight: 700; font-family: 'Courier New', monospace; }
+
+    /* ── legend ── */
+    .legend {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 0.35rem; }
+    .legend-dot  { width: 9px; height: 9px; border-radius: 50%; }
+
+    /* ── main flow column ── */
+    .flow {
+      max-width: 660px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── I/O terminals ── */
+    .io-node {
+      width: 100%;
+      text-align: center;
+      padding: 0.65rem 1rem;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: transparent;
+    }
+    .io-label { font-family: 'Courier New', monospace; font-size: 0.88rem; }
+    .io-shape { font-family: 'Courier New', monospace; font-size: 0.7rem; color: var(--shape); margin-top: 0.2rem; }
+
+    /* ── arrows ── */
+    .arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.3rem 0;
+    }
+    .arrow-line { width: 2px; height: 18px; background: var(--border); }
+    .arrow-head {
+      width: 0; height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 7px solid var(--border);
+    }
+    .arrow-label {
+      font-family: 'Courier New', monospace;
+      font-size: 0.68rem;
+      color: var(--shape);
+      background: var(--bg);
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin: 2px 0;
+    }
+
+    /* ── component cards ── */
+    .node {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .node:hover { background: #1c2128; }
+
+    .node-header { display: flex; align-items: center; gap: 0.7rem; }
+    .node-badge  { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .node-title  { font-weight: 600; font-size: 0.92rem; font-family: 'Courier New', monospace; }
+    .node-sub    { font-size: 0.72rem; color: var(--muted); margin-left: auto; }
+    .chevron     { font-size: 0.65rem; color: var(--muted); margin-left: 0.5rem; transition: transform 0.2s; }
+    .chevron.open { transform: rotate(180deg); }
+
+    .node-detail {
+      display: none;
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+    .node-detail.open { display: block; }
+
+    /* colour borders */
+    .c-embed  { border-color: var(--embed) !important; }
+    .c-norm   { border-color: var(--norm)  !important; }
+    .c-attn   { border-color: var(--attn)  !important; }
+    .c-mlp    { border-color: var(--mlp)   !important; }
+    .c-output { border-color: var(--output)!important; }
+    .c-rope   { border-color: var(--rope)  !important; }
+
+    .b-embed  { background: var(--embed); }
+    .b-norm   { background: var(--norm);  }
+    .b-attn   { background: var(--attn);  }
+    .b-mlp    { background: var(--mlp);   }
+    .b-output { background: var(--output);}
+    .b-rope   { background: var(--rope);  }
+
+    /* ── detail table rows ── */
+    .drow {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      margin-bottom: 0.35rem;
+    }
+    .dlabel { color: var(--muted); min-width: 130px; flex-shrink: 0; }
+    .dnote  { color: var(--muted); font-size: 0.72rem; margin-top: 0.55rem; line-height: 1.5; }
+
+    /* ── decoder layer stack ── */
+    .layer-stack { position: relative; width: 100%; }
+    .layer-shadow {
+      position: absolute;
+      width: calc(100% - 14px);
+      height: 8px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      left: 7px;
+    }
+    .ls2 { top: -7px;  opacity: 0.55; }
+    .ls3 { top: -14px; opacity: 0.25; }
+
+    .repeat-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #21262d;
+      border-radius: 5px;
+      padding: 2px 7px;
+      flex-shrink: 0;
+    }
+
+    /* ── residual blocks inside decoder ── */
+    .resblock {
+      border: 1px dashed #30363d;
+      border-radius: 8px;
+      padding: 0.7rem 0.8rem;
+      margin-top: 0.65rem;
+    }
+    .resblock-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    /* sub-nodes inside decoder detail */
+    .snode {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.77rem;
+    }
+    .snode-title { font-family: 'Courier New', monospace; font-weight: 600; margin-bottom: 0.25rem; }
+    .snode-desc  { color: var(--muted); font-size: 0.7rem; }
+    .sline       { width: 2px; height: 12px; background: var(--border); margin-left: 18px; }
+
+    /* proj table */
+    .proj-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem 0.8rem;
+      font-size: 0.71rem;
+      margin-top: 0.4rem;
+    }
+
+    /* GQA heads */
+    .gqa-wrap { margin-top: 0.55rem; }
+    .gqa-hint { font-size: 0.68rem; color: var(--muted); margin-bottom: 0.3rem; }
+    .gqa-heads { display: flex; gap: 3px; flex-wrap: wrap; }
+    .gqa-head {
+      width: 24px; height: 24px;
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.58rem; font-weight: 700;
+    }
+    .gqa-kv {
+      background: rgba(5,150,105,0.25);
+      border: 1px solid var(--mlp);
+      color: #6ee7b7;
+    }
+    .gqa-q {
+      background: rgba(37,99,235,0.22);
+      border: 1px solid var(--attn);
+      color: #93c5fd;
+    }
+
+    /* residual add label */
+    .res-add {
+      font-size: 0.73rem;
+      color: var(--muted);
+      padding: 0.2rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .res-add-sym { font-size: 1.05rem; }
+
+    /* SwiGLU diagram */
+    .swiglu {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+    }
+    .swiglu-box {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.35rem 0.55rem;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+    .swiglu-op  { color: var(--muted); font-size: 0.85rem; }
+
+    .footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Qwen2.5-0.5B Architecture</h1>
+  <p>Demo 13a — hand-coded PyTorch &nbsp;·&nbsp; <code>13a_pytorch_raw/run.py</code></p>
+</header>
+
+<div class="stats">
+  <div class="stat">hidden <span>896</span></div>
+  <div class="stat">layers <span>24</span></div>
+  <div class="stat">attn heads <span>14</span></div>
+  <div class="stat">KV heads <span>2</span></div>
+  <div class="stat">head dim <span>64</span></div>
+  <div class="stat">FFN <span>4864</span></div>
+  <div class="stat">vocab <span>151,936</span></div>
+  <div class="stat">params <span>~494 M</span></div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--embed)"></div>Embedding</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--rope)"></div>RoPE</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--norm)"></div>RMSNorm</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--attn)"></div>Attention (GQA)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--mlp)"></div>MLP (SwiGLU)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--output)"></div>Output</div>
+</div>
+
+<div class="flow">
+
+  <!-- INPUT -->
+  <div class="io-node">
+    <div class="io-label">input_ids</div>
+    <div class="io-shape">[1, T] &nbsp;— token IDs, dtype=long</div>
+  </div>
+
+  <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+  <!-- EMBED TOKENS -->
+  <div class="node c-embed" onclick="toggle('d-embed', this)">
+    <div class="node-header">
+      <div class="node-badge b-embed"></div>
+      <div class="node-title">embed_tokens</div>
+      <div class="node-sub">nn.Embedding</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="node-detail" id="d-embed">
+      <div class="drow"><span class="dlabel">weight shape</span><code>[151936, 896]</code></div>
+      <div class="drow"><span class="dlabel">lookup</span><span>integer IDs → row select → dense vectors</span></div>
+      <div class="drow"><span class="dlabel">dtype</span><span>bfloat16</span></div>
+      <div class="dnote">
+        Weight is <strong>tied</strong> to <code>lm_head</code> — the same 151936×896 matrix serves as both
+        input embedding and output projection. The checkpoint stores it only as
+        <code>model.embed_tokens.weight</code>; <code>lm_head.weight</code> is wired manually after
+        <code>load_state_dict</code>.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <div class="arrow-line"></div>
+    <div class="arrow-label">[1, T, 896]</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-head"></div>
+  </div>
+
+  <!-- ROPE PRECOMPUTE -->
+  <div class="node c-rope" onclick="toggle('d-rope', this)">
+    <div class="node-header">
+      <div class="node-badge b-rope"></div>
+      <div class="node-title">_precompute_rope</div>
+      <div class="node-sub">precomputed once at load</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="node-detail" id="d-rope">
+      <div class="drow"><span class="dlabel">head_dim</span><code>64</code><span style="color:var(--muted);font-size:0.72rem;">(896 / 14 heads)</span></div>
+      <div class="drow"><span class="dlabel">theta (base)</span><code>1,000,000</code></div>
+      <div class="drow"><span class="dlabel">max_seq</span><code>32,768</code></div>
+      <div class="drow"><span class="dlabel">inv_freq shape</span><code>[32]</code><span style="color:var(--muted);font-size:0.72rem;">(head_dim/2 frequencies)</span></div>
+      <div class="drow"><span class="dlabel">cos / sin tables</span><code>[32768, 64]</code></div>
+      <div class="dnote">
+        Stored as <code>register_buffer</code> on the model. Each forward pass slices <code>[:T]</code>
+        and casts to bfloat16 before passing into every decoder layer.
+        Not present in the HF checkpoint — loaded with <code>strict=False</code>.<br><br>
+        <strong>Why theta=1e6?</strong> Higher base = slower rotation in high-frequency dimensions,
+        which extends the effective context window compared to the original RoPE (theta=10,000).
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <div class="arrow-line"></div>
+    <div class="arrow-label">cos/sin [:T, 64] — passed to every layer</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-head"></div>
+  </div>
+
+  <!-- DECODER STACK -->
+  <div class="layer-stack">
+    <div class="layer-shadow ls3"></div>
+    <div class="layer-shadow ls2"></div>
+    <div class="node" style="border-color:#444d56;" onclick="toggle('d-layer', this)">
+      <div class="node-header">
+        <div class="repeat-badge">×24</div>
+        <div class="node-title">Qwen2DecoderLayer</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="node-detail" id="d-layer">
+
+        <!-- Residual block 1: Attention -->
+        <div class="resblock">
+          <div class="resblock-label">Residual block 1 — Attention</div>
+
+          <div class="snode" style="border-color:var(--norm);">
+            <div class="snode-title" style="color:var(--norm);">input_layernorm &nbsp;<span style="font-weight:400;font-size:0.72rem;color:var(--muted);">RMSNorm</span></div>
+            <div class="snode-desc">dim=896, eps=1e-6 &nbsp;·&nbsp; fp32 upcast inside, output bfloat16</div>
+          </div>
+          <div class="sline"></div>
+
+          <div class="snode" style="border-color:var(--attn);">
+            <div class="snode-title" style="color:#60a5fa;">Qwen2Attention &nbsp;<span style="font-weight:400;color:var(--muted);font-size:0.7rem;">GQA, RoPE, causal mask</span></div>
+            <div class="proj-grid">
+              <div>q_proj &nbsp;<code style="color:var(--shape);">[896→896]</code> +bias</div>
+              <div>k_proj &nbsp;<code style="color:var(--shape);">[896→128]</code> +bias</div>
+              <div>v_proj &nbsp;<code style="color:var(--shape);">[896→128]</code> +bias</div>
+              <div>o_proj &nbsp;<code style="color:var(--shape);">[896→896]</code> no bias</div>
+            </div>
+
+            <div class="gqa-wrap">
+              <div class="gqa-hint">GQA — 2 KV heads, 14 Q heads, 7× repeat_interleave:</div>
+              <div class="gqa-heads">
+                <div class="gqa-head gqa-kv" title="KV head 0">K0</div>
+                <div class="gqa-head gqa-q">Q0</div><div class="gqa-head gqa-q">Q1</div>
+                <div class="gqa-head gqa-q">Q2</div><div class="gqa-head gqa-q">Q3</div>
+                <div class="gqa-head gqa-q">Q4</div><div class="gqa-head gqa-q">Q5</div>
+                <div class="gqa-head gqa-q">Q6</div>
+                <div class="gqa-head gqa-kv" title="KV head 1">K1</div>
+                <div class="gqa-head gqa-q">Q7</div><div class="gqa-head gqa-q">Q8</div>
+                <div class="gqa-head gqa-q">Q9</div><div class="gqa-head gqa-q">Q10</div>
+                <div class="gqa-head gqa-q">Q11</div><div class="gqa-head gqa-q">Q12</div>
+                <div class="gqa-head gqa-q">Q13</div>
+              </div>
+            </div>
+
+            <div style="margin-top:0.55rem;font-size:0.71rem;color:var(--muted);">
+              <code>F.scaled_dot_product_attention(q, k, v, is_causal=True)</code><br>
+              Fused kernel — handles softmax scaling (÷√64) and causal mask internally.
+            </div>
+          </div>
+          <div class="sline"></div>
+          <div class="res-add"><span class="res-add-sym">⊕</span> <code>x = x + attn_out</code> &nbsp;residual add</div>
+        </div>
+
+        <!-- Residual block 2: MLP -->
+        <div class="resblock">
+          <div class="resblock-label">Residual block 2 — MLP</div>
+
+          <div class="snode" style="border-color:var(--norm);">
+            <div class="snode-title" style="color:var(--norm);">post_attention_layernorm &nbsp;<span style="font-weight:400;font-size:0.72rem;color:var(--muted);">RMSNorm</span></div>
+            <div class="snode-desc">dim=896, eps=1e-6</div>
+          </div>
+          <div class="sline"></div>
+
+          <div class="snode" style="border-color:var(--mlp);">
+            <div class="snode-title" style="color:#34d399;">Qwen2MLP &nbsp;<span style="font-weight:400;color:var(--muted);font-size:0.7rem;">SwiGLU</span></div>
+            <div class="swiglu">
+              <div style="display:flex;flex-direction:column;gap:0.3rem;">
+                <div class="swiglu-box">gate_proj<br><span style="color:var(--shape);">[896→4864]</span></div>
+                <div class="swiglu-box">up_proj<br><span style="color:var(--shape);">[896→4864]</span></div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;">
+                <span class="swiglu-op">SiLU↓</span>
+                <span class="swiglu-op">⊗</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;">
+                <div class="swiglu-box">[4864]</div>
+                <span class="swiglu-op">↓</span>
+                <div class="swiglu-box">down_proj<br><span style="color:var(--shape);">[4864→896]</span></div>
+              </div>
+            </div>
+            <div style="margin-top:0.45rem;font-size:0.7rem;color:var(--muted);">
+              No bias on any projection. Expansion ratio ≈ 5.4×. SiLU on the gate branch only.
+            </div>
+          </div>
+          <div class="sline"></div>
+          <div class="res-add"><span class="res-add-sym">⊕</span> <code>x = x + mlp_out</code> &nbsp;residual add</div>
+        </div>
+
+        <div style="margin-top:0.65rem;font-size:0.72rem;color:var(--muted);">
+          Weights are <em>not</em> shared across layers — 24 independent parameter sets.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <div class="arrow-line"></div>
+    <div class="arrow-label">[1, T, 896]</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-head"></div>
+  </div>
+
+  <!-- FINAL NORM -->
+  <div class="node c-norm" onclick="toggle('d-norm', this)">
+    <div class="node-header">
+      <div class="node-badge b-norm"></div>
+      <div class="node-title">model.norm</div>
+      <div class="node-sub">RMSNorm — final</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="node-detail" id="d-norm">
+      <div class="drow"><span class="dlabel">dim</span><code>896</code></div>
+      <div class="drow"><span class="dlabel">eps</span><code>1e-6</code></div>
+      <div class="dnote">
+        Applied once after all 24 decoder layers. Stabilises the hidden-state magnitude
+        before the high-dimensional vocab projection. Same formula as per-layer norms —
+        no mean subtraction, no bias.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <div class="arrow-line"></div>
+    <div class="arrow-label">[1, T, 896]</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-head"></div>
+  </div>
+
+  <!-- LM HEAD -->
+  <div class="node c-output" onclick="toggle('d-head', this)">
+    <div class="node-header">
+      <div class="node-badge b-output"></div>
+      <div class="node-title">lm_head</div>
+      <div class="node-sub">nn.Linear — no bias</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="node-detail" id="d-head">
+      <div class="drow"><span class="dlabel">weight shape</span><code>[151936, 896]</code></div>
+      <div class="drow"><span class="dlabel">weight tying</span><span>shares <code>embed_tokens.weight</code></span></div>
+      <div class="dnote">
+        The checkpoint omits <code>lm_head.weight</code>. After <code>load_state_dict(strict=False)</code>
+        we detect the absence and set:<br>
+        <code style="display:block;margin-top:0.4rem;">model.lm_head.weight = model.model.embed_tokens.weight</code>
+        This halves the parameter count vs. untied weights and is standard for decoder-only LMs.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <div class="arrow-line"></div>
+    <div class="arrow-label">[1, T, 151936] — logits</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-head"></div>
+  </div>
+
+  <!-- SAMPLING -->
+  <div class="node" style="border-color:#444d56;" onclick="toggle('d-sample', this)">
+    <div class="node-header">
+      <div style="font-family:'Courier New',monospace;font-size:0.82rem;color:var(--muted);">logits[0, -1, :]</div>
+      <div class="node-sub">sampling</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="node-detail" id="d-sample">
+      <div class="drow"><span class="dlabel">temp = 0</span><span>argmax — greedy decoding</span></div>
+      <div class="drow"><span class="dlabel">temp &gt; 0</span><span>softmax(logits / T) → multinomial</span></div>
+      <div class="dnote">
+        Only the <em>last position</em> matters at each step — earlier positions are wasted
+        work without a KV cache. The new token is appended to <code>tokens</code>, and the full
+        forward pass re-runs from scratch over all T+1 tokens. Correct output, O(n²) cost.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+  <!-- OUTPUT -->
+  <div class="io-node">
+    <div class="io-label">next token ID</div>
+    <div class="io-shape">appended to input → loop until EOS or max_new_tokens</div>
+  </div>
+
+</div><!-- /flow -->
+
+<div class="footer">
+  Click any component to expand &nbsp;·&nbsp; <code>run.py</code> lines 45–175
+</div>
+
+<script>
+  function toggle(id, node) {
+    const detail = document.getElementById(id);
+    const wasOpen = detail.classList.contains('open');
+    detail.classList.toggle('open', !wasOpen);
+    const chevron = node.querySelector('.chevron');
+    if (chevron) chevron.classList.toggle('open', !wasOpen);
+  }
+</script>
+
+</body>
+</html>

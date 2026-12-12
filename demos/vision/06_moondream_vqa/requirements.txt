@@ -1,0 +1,6 @@
+transformers>=4.37,<4.50
+torch>=2.1
+torchvision>=0.15
+Pillow>=9.0
+einops>=0.7
+python-dotenv>=1.0
