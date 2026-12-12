@@ -5,3 +5,4 @@ accelerate>=0.34
 sentencepiece>=0.2
 protobuf>=4.0
 pillow>=10.0
+huggingface_hub>=0.24
