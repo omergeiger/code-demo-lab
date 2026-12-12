@@ -16,7 +16,7 @@ pip install -r requirements.txt
 
 If you want to use an Anthropic model:
 ```bash
-cp .env.example .env   # add your ANTHROPIC_API_KEY
+cp ../../../.env.example ../../../.env   # repo-root .env; add your ANTHROPIC_API_KEY
 ```
 
 ## Run

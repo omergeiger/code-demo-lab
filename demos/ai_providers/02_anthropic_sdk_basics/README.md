@@ -34,10 +34,10 @@ pip install -r requirements.txt
 
 ### 3. Configure your API key
 
-Create a `.env` file in this directory:
+Create a `.env` file at the repo root (a `.env` in this folder also works and takes precedence):
 
 ```bash
-cp .env.example .env   # if an example exists, otherwise create it manually
+cp ../../../.env.example ../../../.env
 ```
 
 Then add your key:
