@@ -7,7 +7,7 @@ Lead an interactive technical discussion of a demo in this repo. Follow the phas
 
 ## Phase 0: Load learner profile
 
-Read `.claude/skills/discuss-demo/profile.md` if it exists (the user's own profile, gitignored). If it does not, read the starter profile `.claude/skills/discuss-demo/profile.example.md` instead. Use it to calibrate:
+Read `.claude/skills/discuss-demo/profile.md` if it exists (the user's own profile; gitignored, so it lives only in this clone on this machine and git doesn't back it up). If it does not, read the starter profile `.claude/skills/discuss-demo/profile.example.md` instead. Use it to calibrate:
 - Which topics this user gravitates toward (anticipate and go deeper without being asked)
 - Which areas they already know well (skip basics, don't over-explain)
 - Their preferred interaction style (validation questions, one-topic-at-a-time, etc.)
@@ -34,7 +34,7 @@ If the user has no preference, begin with the Overview section.
 
 ## Phase 2: Discussion topics
 
-Work through the topics below. **After each topic, pause and ask** whether the user wants to go deeper, move on to the next topic, revisit something, or jump to a specific area. Never proceed past a topic without an explicit or implicit signal from the user.
+Work through the topics below. **After each topic, pause and offer the single most useful next step** (one question, e.g. go deeper on a specific point, or name the next topic). Don't list every option; the user can always redirect. Never proceed past a topic without an explicit or implicit signal from the user.
 
 Topics can be visited in any order. Track which have been covered so you don't repeat them unless asked.
 
@@ -100,7 +100,7 @@ When the discussion winds down (user says done, thanks, or asks to save), or if 
 <Any questions raised but not resolved, or threads the user flagged for later.>
 ```
 
-Append to the file (do not overwrite). If `discussions.md` does not exist, create it with a one-line header first:
+Log once per session: if the user thanks you after you've logged, don't log again unless they ask. Append to the file (do not overwrite). If `discussions.md` does not exist, create it with a one-line header first:
 
 ```markdown
 # Discussion Log — <Demo Name>
@@ -113,7 +113,7 @@ After writing, tell the user what was logged and where.
 After logging discussions.md, update `.claude/skills/discuss-demo/profile.md` with any new patterns observed in this session. If it does not exist yet, create it as a copy of `profile.example.md` first; never edit `profile.example.md` itself. Do not rewrite the file — add to or refine existing entries. Look for:
 - Topics the user drilled into unprompted
 - Questions that reveal underlying mental model (e.g. "is X right?") and what model they're building
-- Corrections the user pushed back on or accepted
+- Corrections the user pushed back on or accepted (record these under `## Corrections log`)
 - Areas where they went deeper than the standard topic structure
 - Interaction preferences revealed (pacing, one-at-a-time, validation style)
 
@@ -127,4 +127,5 @@ Keep entries specific and behavioral, not generic ("user is curious" is useless;
 - Ask one question at a time; don't present a menu of five options
 - If the user gives a short answer ("sure", "yeah", "next"), take it as "move on"
 - If the user pushes back or expresses doubt, engage with the disagreement rather than deferring
+- When correcting the user or claiming how the code behaves, prefer evidence from the demo itself: point to the line, or run a quick check against the demo's data or model
 - Keep individual turns short — a few sentences per point, not paragraphs, unless doing a deep dive the user asked for
