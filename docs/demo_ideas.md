@@ -70,7 +70,7 @@ Local, free image generation and editing demos using diffusion / flow-matching m
 | 02 | ControlNet Edge-to-Image | Generate images conditioned on a Canny edge map | Shows how conditioning signals constrain generation; key for design tools | 📋 Proposed |
 | 03 | Image Inpainting with SDXL | Erase and regenerate a masked region in an existing photo | Inpainting is one of the most commercially useful generative capabilities | 📋 Proposed |
 | 04 | Image Variation (img2img) | Transform a source image by blending its latent with a text prompt | Demonstrates latent space arithmetic; bridges editing and generation | 📋 Proposed |
-| 05 | Video Generation with AnimateDiff | Animate a still image into a short looping clip | Video gen is the frontier; shows how temporal attention layers extend diffusion | 📋 Proposed |
+| 05 | Text-to-Video with AnimateDiff-Lightning | Generate a short clip (16 frames, GIF + MP4) from a text prompt with a distilled 4-step AnimateDiff motion module on an SD1.5 base | Video gen is the frontier; shows how temporal attention layers extend diffusion | ✅ Done |
 
 ---
 

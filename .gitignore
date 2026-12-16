@@ -17,6 +17,8 @@ build/
 # Demo outputs
 output.jpg
 output.png
+output.gif
+output.mp4
 sample.jpg
 # Reference outputs shown in the README
 !demos/vision/*/output.jpg

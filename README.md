@@ -51,6 +51,7 @@ Landscape overview: [demos/vision/vision_overview.md](demos/vision/vision_overvi
 | Demo | What it shows | Needs |
 |---|---|---|
 | [01 FLUX.1 schnell](demos/image_gen/01_flux_text_to_image/) | Text-to-image with `diffusers`, fully local | > 1 GB (~24 GB, 32 GB+ memory) |
+| [05 AnimateDiff-Lightning](demos/image_gen/05_animatediff_text_to_video/) | Text-to-video: a 16-frame clip from a prompt, via temporal attention layers added to an image model | > 1 GB (~6 GB) |
 
 ### Audio
 
